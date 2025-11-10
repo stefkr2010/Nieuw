@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Route Winterswijk — Stationsstraat → Mevrouw Kuipers-Rietbergplein</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="" crossorigin=""/>
+  <style> html,body,#map{height:100%;margin:0;padding:0} .legend{background:white;padding:8px;border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.2)} </style>
+</head>
+<body>
+  <div id="map"></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    // Center on Winterswijk
+    const center = [51.9720, 6.7195];
+    const map = L.map('map').setView(center, 15);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    // Route points (approx. coordinates gathered from public sources)
+    const points = [
+      {name: 'Station Winterswijk (start)', coords: [51.9677307, 6.7155181]},
+      {name: 'Stationsstraat', coords: [51.9694, 6.7160]},
+      {name: 'Misterstraat', coords: [51.9708874, 6.7178025]},
+      {name: 'Wierengastraat', coords: [51.9715, 6.7190]},
+      {name: 'Mevrouw Kuipers-Rietbergplein', coords: [51.9720, 6.7188]},
+      {name: 'PakjesRaadhuis (Vrijheidspark)', coords: [51.972222, 6.716944]},
+      {name: 'Wierengastraat (terug)', coords: [51.9715, 6.7190]},
+      {name: 'Misterstraat (terug)', coords: [51.9708874, 6.7178025]},
+      {name: 'Markt', coords: [51.9720526, 6.7202572]},
+      {name: 'Wooldstraat', coords: [51.970835, 6.720948]},
+      {name: 'Willinkstraat', coords: [51.9712, 6.7210]},
+      {name: 'Zonnebrink', coords: [51.9712806, 6.723989]},
+      {name: 'Ratumsestraat', coords: [51.972403, 6.721140]},
+      {name: 'Markt (terug)', coords: [51.9720526, 6.7202572]},
+      {name: 'Meddosestraat', coords: [51.974577, 6.719427]},
+      {name: 'Burgemeester Bosmastraat', coords: [51.972591, 6.719391]},
+      {name: 'Mevrouw Kuipers-Rietbergplein (eind)', coords: [51.9720, 6.7188]}
+    ];
+
+    // Add markers and build polyline path
+    const latlngs = [];
+    points.forEach((p,i)=>{
+      latlngs.push(p.coords);
+      const marker = L.marker(p.coords).addTo(map).bindPopup(`<b>${p.name}</b><br/>punt ${i+1} van ${points.length}`);
+      marker.on('mouseover', ()=> marker.openPopup());
+    });
+
+    // Draw the route as a solid line
+    const routeLine = L.polyline(latlngs, {weight: 5}).addTo(map);
+
+    // Fit map to route bounds
+    map.fitBounds(routeLine.getBounds().pad(0.2));
+
+    // Legend / instructions
+    const info = L.control({position: 'topright'});
+    info.onAdd = function(){
+      const div = L.DomUtil.create('div','legend');
+      div.innerHTML = `<strong>Route</strong><br/>Stationsstraat → Misterstraat → Wierengastraat → Mevrouw Kuipers-Rietbergplein → PakjesRaadhuis → ...<br/><small>(Punten zijn benaderingen; klik marker voor naam)</small>`;
+      return div;
+    }
+    info.addTo(map);
+
+    // Export link (simple): open in new tab to print / share
+    const exportControl = L.control({position:'bottomright'});
+    exportControl.onAdd = function(){
+      const div = L.DomUtil.create('div','legend');
+      div.innerHTML = `<button onclick="window.open(location.href,'_blank')">Open map in nieuw venster</button>`;
+      return div;
+    }
+exportControl.addTo(map);
+  </script>
+</body>
+</html>
